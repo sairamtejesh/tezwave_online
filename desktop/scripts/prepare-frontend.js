@@ -18,6 +18,9 @@ fs.rmSync(targetDir, {
 
 fs.cpSync(sourceDir, targetDir, {
   recursive: true,
+  filter: (source) => {
+    return !source.includes(`${path.sep}downloads${path.sep}`);
+  },
 });
 
 console.log(`Copied frontend build to ${targetDir}`);
