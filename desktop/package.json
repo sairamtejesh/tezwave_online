@@ -1,0 +1,48 @@
+{
+  "name": "tezwave-desktop",
+  "version": "0.1.0",
+  "description": "TEZWAVE desktop app",
+  "main": "src/main.js",
+  "author": "TEZWAVE",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "node scripts/dev.js",
+    "prepare-frontend": "cd ../frontend && npm run build && cd ../desktop && node scripts/prepare-frontend.js",
+    "prepack": "npm run prepare-frontend",
+    "pack": "electron-builder --dir",
+    "predist": "npm run prepare-frontend",
+    "dist": "electron-builder",
+    "predist:win": "npm run prepare-frontend",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "online.tezwave.desktop",
+    "productName": "TEZWAVE",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "frontend-dist/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "tezwave-setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    }
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0",
+    "electron": "^42.3.0",
+    "electron-builder": "^26.0.12",
+    "wait-on": "^8.0.0"
+  }
+}
