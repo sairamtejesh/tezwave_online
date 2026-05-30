@@ -32,6 +32,20 @@ def env_list(name, default=None):
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
+def unique_list(items):
+    seen = set()
+    values = []
+
+    for item in items:
+        if item in seen:
+            continue
+
+        seen.add(item)
+        values.append(item)
+
+    return values
+
+
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "")
 
 DEBUG = env_bool("DJANGO_DEBUG", False)
@@ -156,14 +170,24 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
-DEFAULT_CORS_ALLOWED_ORIGINS = ["https://tezwave.online", "https://www.tezwave.online"]
+DEFAULT_CORS_ALLOWED_ORIGINS = [
+    "http://tezwave.online",
+    "http://www.tezwave.online",
+    "https://tezwave.online",
+    "https://www.tezwave.online",
+]
+ELECTRON_CORS_ALLOWED_ORIGINS = ["null"]
 if DEBUG:
     DEFAULT_CORS_ALLOWED_ORIGINS += ["http://127.0.0.1:5173", "http://localhost:5173"]
 
 CORS_ALLOW_ALL_ORIGINS = env_bool("CORS_ALLOW_ALL_ORIGINS", DEBUG)
-CORS_ALLOWED_ORIGINS = env_list(
-    "CORS_ALLOWED_ORIGINS",
-    DEFAULT_CORS_ALLOWED_ORIGINS,
+CORS_ALLOWED_ORIGINS = unique_list(
+    env_list(
+        "CORS_ALLOWED_ORIGINS",
+        DEFAULT_CORS_ALLOWED_ORIGINS,
+    )
+    + DEFAULT_CORS_ALLOWED_ORIGINS
+    + ELECTRON_CORS_ALLOWED_ORIGINS
 )
 CSRF_TRUSTED_ORIGINS = env_list(
     "CSRF_TRUSTED_ORIGINS",
